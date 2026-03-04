@@ -98,8 +98,8 @@ export const insertTableCommand = (editor: Editor, range?: Range) => {
     const selection = window.getSelection();
     if (selection) {
       if (selection.rangeCount !== 0) {
-        const range = selection.getRangeAt(0);
-        if (findTableAncestor(range.startContainer)) {
+        const currentRange = selection.getRangeAt(0);
+        if (findTableAncestor(currentRange.startContainer)) {
           return;
         }
       }
@@ -185,6 +185,16 @@ export const setTextAlign = (alignment: string, editor: Editor) => {
 export const insertHorizontalRule = (editor: Editor, range?: Range) => {
   if (range) editor.chain().focus().deleteRange(range).setHorizontalRule().run();
   else editor.chain().focus().setHorizontalRule().run();
+};
+
+export const insertChecklist = (editor: Editor, range?: Range) => {
+  const content = [{ type: "checklist" }, { type: CORE_EXTENSIONS.PARAGRAPH }];
+
+  if (range) {
+    editor.chain().focus().deleteRange(range).insertContent(content).run();
+  } else {
+    editor.chain().focus().insertContent(content).run();
+  }
 };
 
 export const insertCallout = (editor: Editor, range?: Range) => {

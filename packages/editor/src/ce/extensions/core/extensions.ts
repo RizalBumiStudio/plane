@@ -7,6 +7,8 @@
 import type { Extensions } from "@tiptap/core";
 // types
 import type { IEditorProps } from "@/types";
+// local imports
+import { ChecklistExtension } from "../checklist-block/extension";
 
 export type TCoreAdditionalExtensionsProps = Pick<
   IEditorProps,
@@ -14,6 +16,13 @@ export type TCoreAdditionalExtensionsProps = Pick<
 >;
 
 export const CoreEditorAdditionalExtensions = (props: TCoreAdditionalExtensionsProps): Extensions => {
-  const {} = props;
-  return [];
+  const { disabledExtensions } = props;
+
+  const extensions: Extensions = [];
+
+  if (!disabledExtensions.includes("checklist")) {
+    extensions.push(ChecklistExtension);
+  }
+
+  return extensions;
 };
