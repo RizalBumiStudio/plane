@@ -151,6 +151,10 @@ export const DescriptionInput = observer(function DescriptionInput(props: Props)
   useEffect(() => {
     if (!entityId) return;
     const normalizedValue = initialValue?.trim() === "" ? "<p></p>" : (initialValue ?? "<p></p>");
+    // DEBUG: check what API returns for checklist
+    if (normalizedValue.includes("checklist")) {
+      const dataItems = normalizedValue.match(/data-items="([^"]*)"/)?.[1];
+    }
     // Update last saved content when entity/initialValue changes
     lastSavedContent.current = normalizedValue;
     reset({

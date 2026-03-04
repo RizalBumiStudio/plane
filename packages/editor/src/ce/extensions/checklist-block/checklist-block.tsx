@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { NodeViewWrapper } from "@tiptap/react";
 import type { NodeViewProps } from "@tiptap/react";
 import { Trash2 } from "lucide-react";
@@ -31,10 +31,10 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
         updateAttributes({ title: e.target.value });
     };
 
-    const handleAddItem = () => {
+    const handleAddItem = (text: string = "") => {
         const newItem: IChecklistItem = {
             id: Math.random().toString(36).substr(2, 9),
-            text: "",
+            text,
             completed: false,
         };
         updateAttributes({ items: [...items, newItem] });
@@ -72,6 +72,28 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
         updateAttributes({ items: newItems });
     };
 
+    const [isAdding, setIsAdding] = useState(false);
+    const [newItemText, setNewItemText] = useState("");
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const handleConfirmAdd = () => {
+        if (newItemText.trim()) {
+            handleAddItem(newItemText.trim());
+        }
+        setNewItemText("");
+        setIsAdding(false);
+    };
+
+    const handleCancelAdd = () => {
+        setNewItemText("");
+        setIsAdding(false);
+    };
+
+    const handleStartAdding = () => {
+        setIsAdding(true);
+        setTimeout(() => inputRef.current?.focus(), 0);
+    };
+
     return (
         <NodeViewWrapper className="checklist-block my-4">
             <div
@@ -105,19 +127,19 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
                         {items.length > 0 && completedCount > 0 && <button
                             onClick={toggleShowCompleted}
                             onMouseDown={stopPropagation}
-                            className="px-3 py-1 text-xs font-medium bg-custom-surface-2 hover:bg-custom-surface-3 border border-border-200 rounded transition-colors text-custom-text-200"
+                            className="inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors focus-visible:outline-none disabled:pointer-events-none border border-strong bg-layer-2 text-secondary shadow-raised-100 hover:bg-layer-2-hover active:bg-layer-2-active disabled:border-subtle-1 disabled:bg-layer-transparent disabled:text-disabled h-7 rounded-md px-2 text-body-xs-medium"
                         >
-                            {showCompleted
+                            <span className="text-body-xs-medium">{showCompleted
                                 ? `Hide checked items (${completedCount})`
-                                : `Show checked items (${completedCount})`}
+                                : `Show checked items (${completedCount})`}</span>
                         </button>
                         }
                         <button
                             onClick={() => deleteNode()}
                             onMouseDown={stopPropagation}
-                            className="px-3 py-1 text-xs font-medium bg-custom-surface-2 hover:bg-custom-surface-3 border border-border-200 rounded transition-colors text-custom-text-200"
+                            className="inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors focus-visible:outline-none disabled:pointer-events-none border border-strong bg-layer-2 text-secondary shadow-raised-100 hover:bg-layer-2-hover active:bg-layer-2-active disabled:border-subtle-1 disabled:bg-layer-transparent disabled:text-disabled h-7 rounded-md px-2 text-body-xs-medium"
                         >
-                            Delete
+                            <span className="text-body-xs-medium">Delete</span>
                         </button>
                     </div>
                 </div>
@@ -127,7 +149,7 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
                     <span className="text-[11px] text-custom-text-200 font-medium min-w-[24px]">
                         {progress}%
                     </span>
-                    <div className="flex-grow h-1.5 bg-custom-surface-2 rounded-full overflow-hidden">
+                    <div className="flex-grow h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "lightgray" }}>
                         <div
                             className="h-full bg-[#507a22] transition-all duration-300 ease-in-out rounded-full"
                             style={{ width: `${progress}%` }}
@@ -137,16 +159,16 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
 
                 {/* All-done banner */}
                 {allCompleted && !showCompleted && items.length > 0 && (
-                    <div className="flex items-center gap-2 px-3 py-2 mt-1 rounded-md bg-[#f0f7e6] border border-[#c3e0a0] text-[#507a22] text-xs font-medium">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-[#f0f7e6] border border-[#c3e0a0] text-[#507a22] text-xs font-medium">
                         <span>✓</span>
                         <span>Everything in this checklist is complete!</span>
                     </div>
                 )}
 
                 {/* Items List */}
-                <div className="flex flex-col gap-0.5 mt-2">
+                <div className="flex flex-col">
                     {filteredItems.map((item) => (
-                        <div key={item.id} className="group flex items-center gap-2 p-1 hover:bg-custom-surface-2 rounded transition-colors">
+                        <div key={item.id} className="group flex items-center gap-2 pl-1 pr-1 pt-0 pb-0 hover:bg-custom-surface-2 rounded transition-colors">
                             <input
                                 type="checkbox"
                                 checked={item.completed}
@@ -160,7 +182,7 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
                                 onChange={(e) => handleItemTextChange(item.id, e.target.value)}
                                 onKeyDown={stopPropagation}
                                 onFocus={stopPropagation}
-                                className={`flex-grow bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-sm py-0.5 px-0 ${item.completed ? "line-through text-custom-text-400" : "text-custom-text-200"
+                                className={`flex-grow bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-sm px-0 ${item.completed ? "line-through text-custom-text-400" : "text-custom-text-200"
                                     }`}
                                 placeholder="Item text..."
                             />
@@ -176,14 +198,49 @@ export const ChecklistBlock: React.FC<NodeViewProps> = ({ node, updateAttributes
                 </div>
 
                 {/* Footer */}
-                <div className="px-1 mt-2">
-                    <button
-                        onClick={handleAddItem}
-                        onMouseDown={stopPropagation}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-custom-surface-2 hover:bg-custom-surface-3 border border-border-200 rounded transition-colors text-custom-text-200"
-                    >
-                        Add an item
-                    </button>
+                <div className="px-1">
+                    {isAdding ? (
+                        <div className="flex flex-col gap-2">
+                            <input
+                                ref={inputRef}
+                                type="text"
+                                value={newItemText}
+                                onChange={(e) => setNewItemText(e.target.value)}
+                                onKeyDown={(e) => {
+                                    e.stopPropagation();
+                                    if (e.key === "Enter") handleConfirmAdd();
+                                    if (e.key === "Escape") handleCancelAdd();
+                                }}
+                                onFocus={stopPropagation}
+                                placeholder="Add an item"
+                                className="w-full gap-1 border border-strong bg-layer-2 text-secondary shadow-raised-100 hover:bg-layer-2-hover active:bg-layer-2-active disabled:border-subtle-1 disabled:bg-layer-transparent disabled:text-disabled h-7 rounded-md px-2 text-body-xs-medium"
+                            />
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={handleConfirmAdd}
+                                    onMouseDown={stopPropagation}
+                                    className="inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors focus-visible:outline-none disabled:pointer-events-none border border-strong bg-layer-2 text-secondary shadow-raised-100 hover:bg-layer-2-hover active:bg-layer-2-active disabled:border-subtle-1 disabled:bg-layer-transparent disabled:text-disabled h-7 rounded-md px-2 text-body-xs-medium"
+                                >
+                                    <span className="text-body-xs-medium">Add</span>
+                                </button>
+                                <button
+                                    onClick={handleCancelAdd}
+                                    onMouseDown={stopPropagation}
+                                    className="inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors focus-visible:outline-none disabled:pointer-events-none border border-strong bg-layer-2 text-secondary shadow-raised-100 hover:bg-layer-2-hover active:bg-layer-2-active disabled:border-subtle-1 disabled:bg-layer-transparent disabled:text-disabled h-7 rounded-md px-2 text-body-xs-medium"
+                                >
+                                    <span className="text-body-xs-medium">Cancel</span>
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <button
+                            onClick={handleStartAdding}
+                            onMouseDown={stopPropagation}
+                            className="mt-1.5 inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors focus-visible:outline-none disabled:pointer-events-none border border-strong bg-layer-2 text-secondary shadow-raised-100 hover:bg-layer-2-hover active:bg-layer-2-active disabled:border-subtle-1 disabled:bg-layer-transparent disabled:text-disabled h-7 rounded-md px-2 text-body-xs-medium"
+                        >
+                            <span className="text-body-xs-medium">Add an item</span>
+                        </button>
+                    )}
                 </div>
             </div>
         </NodeViewWrapper>
